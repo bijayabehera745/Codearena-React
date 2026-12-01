@@ -1,0 +1,18 @@
+# Automatic HTTPS via Let's Encrypt. Point the domain's A/AAAA records at the VM,
+# open ports 80 + 443, and Caddy provisions + renews certs on its own.
+codearena.ninja, www.codearena.ninja {
+	encode gzip zstd
+
+	# API, admin, and Django's own static assets go to gunicorn.
+	@backend path /api/* /admin/* /static/*
+	handle @backend {
+		reverse_proxy web:8000
+	}
+
+	# Everything else is the built React SPA (client-side routing -> index.html).
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

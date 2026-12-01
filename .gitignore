@@ -26,7 +26,6 @@ yarn-debug.log*
 yarn-error.log*
 
 # ─── Docker ───
-.dockerignore
 data/
 
 # ─── IDEs / System ───

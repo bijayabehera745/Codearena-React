@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth';
 
 export default function AuthModal({ onClose }) {
   const { login, register } = useAuth();
@@ -19,7 +19,7 @@ export default function AuthModal({ onClose }) {
       if (mode === 'login') {
         await login(form.username, form.password);
       } else {
-        if (form.password.length < 6) { setError('Password must be at least 6 characters.'); setLoading(false); return; }
+        if (form.password.length < 8) { setError('Password must be at least 8 characters.'); setLoading(false); return; }
         await register(form.username, form.email, form.password);
       }
       onClose();
@@ -115,7 +115,7 @@ export default function AuthModal({ onClose }) {
           {mode === 'register' && (
             <Field label="Email (optional)" type="email" value={form.email} onChange={set('email')} onKeyDown={handleKey} placeholder="you@example.com" />
           )}
-          <Field label="Password" type="password" value={form.password} onChange={set('password')} onKeyDown={handleKey} placeholder={mode === 'register' ? 'At least 6 characters' : '••••••••'} />
+          <Field label="Password" type="password" value={form.password} onChange={set('password')} onKeyDown={handleKey} placeholder={mode === 'register' ? 'At least 8 characters' : '••••••••'} />
         </div>
 
         {/* Error */}

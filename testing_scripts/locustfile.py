@@ -1,3 +1,4 @@
+import os
 import time
 from locust import HttpUser, task, between
 
@@ -5,43 +6,37 @@ class CodeArenaUser(HttpUser):
     # Simulate realistic user thinking time between arriving and submitting (1 to 3 seconds)
     wait_time = between(1, 3)
 
+    def on_start(self):
+        username = os.environ['LOCUST_USERNAME']
+        password = os.environ['LOCUST_PASSWORD']
+        login = self.client.post('/api/auth/login/', json={'username': username, 'password': password})
+        login.raise_for_status()
+        self.client.headers['Authorization'] = 'Bearer ' + login.json()['access']
+        problem = self.client.get('/api/problems/slug/two-sum/')
+        problem.raise_for_status()
+        self.problem_id = problem.json()['id']
+
     @task
     def submit_and_poll_two_sum(self):
-        # The Two Sum C++ solution you provided
         cpp_code = """class Solution {
 public:
-    string solve(vector<int>& nums, int target) {
-        unordered_map<int, int> mp; // value -> index
-
-        for (int i = 0; i < nums.size(); i++) {
-            int complement = target - nums[i];
-
-            // check if complement exists
-            if (mp.find(complement) != mp.end()) {
-                return to_string(mp[complement]) + " " + to_string(i);
-            }
-
-            mp[nums[i]] = i;
+    vector<int> twoSum(vector<int> nums, int target) {
+        unordered_map<int, int> seen;
+        for (int i = 0; i < static_cast<int>(nums.size()); ++i) {
+            if (seen.count(target - nums[i])) return {seen[target - nums[i]], i};
+            seen[nums[i]] = i;
         }
-
-        return "-1 -1"; // if no solution
+        return {};
     }
 };"""
-        
-        # Matches the exact JSON body from WorkspacePage.jsx handleSubmit()
-        payload = {
-            "problem": 1, 
-            "language": "cpp",
-            "code": cpp_code
-        }
-        
+        payload = {"problem": self.problem_id, "language": "cpp", "code": cpp_code}
         headers = {"Content-Type": "application/json"}
 
         # 1. Fire the initial POST request to submit the code
         with self.client.post("/api/submissions/", json=payload, headers=headers, catch_response=True) as submit_response:
             # Handle rate limiting (429) gracefully without crashing the test
             if submit_response.status_code == 429:
-                submit_response.failure("Rate Limited by AnonRateThrottle")
+                submit_response.failure("Submission rate limit reached")
                 return
             
             if submit_response.status_code not in (200, 201):
@@ -87,7 +82,10 @@ public:
                             exception=None
                         )
                         
-                        poll_response.success()
+                        if status == 'A':
+                            poll_response.success()
+                        else:
+                            poll_response.failure(f'Expected Accepted, received {status}')
                         break
             
             attempts += 1

@@ -1,0 +1,85 @@
+# Production stack. Judge runs untrusted code via the Docker socket, so this must
+# run on a VM with a real Docker daemon (Oracle A1 / AWS EC2), not a restricted PaaS.
+#   Build frontend first:  (cd frontend && npm ci && npm run build)   -> frontend/dist
+#   Bring up:              docker compose -f docker-compose.prod.yml up -d --build
+#   Migrate + seed once:   docker compose -f docker-compose.prod.yml exec web python manage.py migrate
+#                          docker compose -f docker-compose.prod.yml exec web python manage.py load_seed
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    restart: always
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build: .
+    command: sh -c "python manage.py collectstatic --noinput && gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60"
+    env_file: [.env]
+    environment:
+      SECURE_SSL_REDIRECT: "true"
+      SECURE_HSTS_SECONDS: "3600"
+      DJANGO_CACHE_URL: ${DJANGO_CACHE_URL:-redis://redis:6379/1}
+    expose: ["8000"]
+    depends_on:
+      redis: {condition: service_healthy}
+    restart: always
+
+  celery:
+    build: .
+    # Pre-pull the sandbox images so the first submission isn't slow, then start the worker.
+    command: sh -c "python manage.py pull_judge_images && exec celery -A core worker -l info --concurrency=2 --max-tasks-per-child=100"
+    env_file: [.env]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # judge needs the host Docker daemon
+    depends_on:
+      redis: {condition: service_healthy}
+    restart: always
+
+  beat:
+    build: .
+    command: celery -A core beat -l info
+    env_file: [.env]
+    depends_on:
+      redis: {condition: service_healthy}
+    restart: always
+
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/dist:/srv:ro #built SPA
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+    restart: always
+
+  # Optional self-hosted Postgres (Oracle VM). Enable with:  --profile selfhost-db
+  # and point DATABASE_URL at postgres://codearena:<pw>@db:5432/codearena
+  db:
+    image: postgres:16-alpine
+    profiles: ["selfhost-db"]
+    environment:
+      POSTGRES_DB: codearena
+      POSTGRES_USER: codearena
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codearena"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  redis_data:
+  caddy_data:
+  caddy_config:
+  pg_data:

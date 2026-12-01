@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useAuth, API } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { useAuth, API } from '../context/auth';
 import AuthModal from './AuthModal';
 import CodeArenaLogo from '../../public/Logo';
 
@@ -7,72 +8,78 @@ const diffLabel = { E: 'Easy', M: 'Medium', H: 'Hard' };
 const diffClass = { E: 'badge-easy', M: 'badge-medium', H: 'badge-hard' };
 const COMMON_COMPANIES = ["Google", "Amazon", "Microsoft", "Facebook", "Apple", "Netflix", "Adobe", "Uber"];
 
-export default function ProblemList({ onSelect }) {
-  const { user, logout, loading: authLoading } = useAuth();
+export default function ProblemList() {
+  const { user, logout, loading: authLoading, authFetch } = useAuth();
+  const navigate = useNavigate();
 
-  // Data State
+  const [progress, setProgress] = useState(null);
   const [problems, setProblems] = useState([]);
+  const [count, setCount] = useState(0);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  // Filter State
   const [diffFilter, setDiffFilter] = useState('ALL');
   const [companyFilter, setCompanyFilter] = useState('');
   const [search, setSearch] = useState('');
   const [showAuth, setShowAuth] = useState(false);
-
-  // Infinite Scroll Observer
   const observer = useRef();
+  const userId = user?.id;
+  const solved = userId && progress?.userId === userId ? progress.solved : [];
+  const solvedSet = new Set(solved);
+  const attemptedSet = new Set(userId && progress?.userId === userId ? progress.attempted : []);
+
   const lastElementRef = useCallback(node => {
-    if (loading) return;
-    if (observer.current) observer.current.disconnect();
-
-    observer.current = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting && hasMore) {
-        setPage(prevPage => prevPage + 1);
-      }
+    observer.current?.disconnect();
+    if (!node || loading || !hasMore || error) return;
+    const nextPage = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      nextPage.disconnect();
+      setLoading(true);
+      setPage(previous => previous + 1);
     });
+    observer.current = nextPage;
+    nextPage.observe(node);
+  }, [loading, hasMore, error]);
 
-    if (node) observer.current.observe(node);
-  }, [loading, hasMore]);
-
-  // Reset list when filters change
   useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    authFetch(`${API}/me/solved/`)
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => { if (active) setProgress({ ...data, userId }); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [userId, authFetch]);
+
+  const changeFilter = (setter, value) => {
+    setter(value);
     setProblems([]);
+    setCount(0);
     setPage(1);
     setHasMore(true);
-  }, [diffFilter, companyFilter, search]);
-
-  // Fetch Logic
-  useEffect(() => {
-    setLoading(true);
     setError(null);
+    setLoading(true);
+  };
 
-    const queryParams = new URLSearchParams({
-      page: page,
-      difficulty: diffFilter,
-      company: companyFilter,
-      search: search
-    });
-
-    fetch(`${API}/problems/?${queryParams.toString()}`)
-      .then(r => {
-        if (!r.ok) throw new Error('Failed to fetch');
-        return r.json();
-      })
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = new URLSearchParams({ page, difficulty: diffFilter, company: companyFilter, search });
+    fetch(`${API}/problems/?${query}`, { signal: controller.signal })
+      .then(r => r.ok ? r.json() : Promise.reject())
       .then(data => {
-        // Handle DRF paginated response format: { results: [], next: "url" }
-        const newResults = data.results || [];
-        setProblems(prev => [...prev, ...newResults]);
-        setHasMore(data.next !== null);
+        if (controller.signal.aborted) return;
+        setProblems(prev => page === 1 ? data.results : [...prev, ...data.results]);
+        setCount(data.count);
+        setHasMore(Boolean(data.next));
         setLoading(false);
       })
-      .catch(err => {
+      .catch(() => {
+        if (controller.signal.aborted) return;
         setError('Failed to load problems. Check your backend connection.');
         setLoading(false);
       });
+    return () => controller.abort();
   }, [page, diffFilter, companyFilter, search]);
 
   return (
@@ -98,6 +105,9 @@ export default function ProblemList({ onSelect }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {user ? (
               <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', background: 'var(--green-dim)', border: '1px solid rgba(61,214,140,0.25)', borderRadius: 100, fontSize: 12, color: 'var(--green)' }}>
+                  ✓ {solved.length} solved
+                </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', background: 'var(--accent-dim)', border: '1px solid rgba(124,106,245,0.25)', borderRadius: 100, fontSize: 12, color: 'var(--accent)' }}>
                   ✨ {user.ai_debugs_remaining} hints
                 </div>
@@ -116,14 +126,14 @@ export default function ProblemList({ onSelect }) {
             Ace the Interview.
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: 15 }}>
-            {problems.length.toLocaleString()}+ questions from top tech companies.
+            {count.toLocaleString()} questions from top tech companies.
           </p>
         </div>
 
         {/* Filter Bar */}
         <div style={{ display: 'flex', gap: 12, marginBottom: 32, flexWrap: 'wrap', alignItems: 'center', background: 'var(--bg-surface)', padding: '16px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
           <div style={{ position: 'relative', flex: '1 1 250px' }}>
-            <input type="text" placeholder="Search by title..." value={search} onChange={e => setSearch(e.target.value)}
+            <input type="text" placeholder="Search by title..." value={search} onChange={e => changeFilter(setSearch, e.target.value)}
               style={{ width: '100%', padding: '10px 12px 10px 32px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-primary)', fontSize: 13 }}
             />
             <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }}>🔍</span>
@@ -131,13 +141,13 @@ export default function ProblemList({ onSelect }) {
 
           <div style={{ display: 'flex', background: 'var(--bg-elevated)', padding: 4, borderRadius: 8 }}>
             {['ALL', 'E', 'M', 'H'].map(d => (
-              <button key={d} onClick={() => setDiffFilter(d)} style={{ border: 'none', background: diffFilter === d ? 'var(--bg-surface)' : 'transparent', color: diffFilter === d ? 'var(--accent)' : 'var(--text-muted)', padding: '6px 12px', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}>
+              <button key={d} onClick={() => { if (d !== diffFilter) changeFilter(setDiffFilter, d); }} style={{ border: 'none', background: diffFilter === d ? 'var(--bg-surface)' : 'transparent', color: diffFilter === d ? 'var(--accent)' : 'var(--text-muted)', padding: '6px 12px', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}>
                 {d === 'ALL' ? 'All' : diffLabel[d]}
               </button>
             ))}
           </div>
 
-          <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)}
+          <select value={companyFilter} onChange={e => changeFilter(setCompanyFilter, e.target.value)}
             style={{ padding: '8px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-primary)', fontSize: 13 }}>
             <option value="">All Companies</option>
             {COMMON_COMPANIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -148,15 +158,19 @@ export default function ProblemList({ onSelect }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {problems.map((p, i) => {
             const isLast = problems.length === i + 1;
+            const isSolved = solvedSet.has(p.id);
+            const isAttempted = !isSolved && attemptedSet.has(p.id);
             return (
               <div
                 key={`${p.id}-${i}`}
                 ref={isLast ? lastElementRef : null}
                 className="problem-card"
-                onClick={() => onSelect(p)}
+                onClick={() => navigate(`/problems/${p.slug || p.id}`)}
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: '1fr auto',
+                  gridTemplateColumns: 'auto 1fr auto',
+                  gap: 14,
+                  alignItems: 'center',
                   padding: '20px',
                   background: 'var(--bg-surface)',
                   border: '1px solid var(--border)',
@@ -164,6 +178,9 @@ export default function ProblemList({ onSelect }) {
                   cursor: 'pointer'
                 }}
               >
+                <span title={isSolved ? 'Solved' : isAttempted ? 'Attempted' : ''} style={{ width: 18, textAlign: 'center', fontSize: 14, color: isSolved ? 'var(--green)' : 'var(--text-muted)' }}>
+                  {isSolved ? '✓' : isAttempted ? '•' : ''}
+                </span>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                     {p.is_premium && <span style={{ color: '#FFA116', fontSize: 12 }}>💎</span>}

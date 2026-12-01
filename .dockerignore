@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!requirements.txt
+!manage.py
+!core/
+!judge/
+!seed/
+!core/**/*.py
+!judge/**/
+!judge/**/*.py
+!seed/**/*.py
+**/__pycache__/

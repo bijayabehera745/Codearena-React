@@ -1,133 +1,112 @@
-import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { API, AuthContext } from './auth';
 
-const API = 'https://codearena.ninja/api';
-const AuthContext = createContext(null);
+const storageKey = 'refresh_token';
+const jsonHeaders = { 'Content-Type': 'application/json' };
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);      // { id, username, email, ai_debugs_remaining }
-  const [accessToken, setAccessToken] = useState(null);
-  const [loading, setLoading] = useState(true);      // true while checking stored token on boot
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(storageKey)));
+  const access = useRef(null);
+  const pending = useRef(null);
+  const generation = useRef(0);
 
-  // On mount: try to restore session from localStorage refresh token 
-  useEffect(() => {
-    const refresh = localStorage.getItem('refresh_token');
-    if (!refresh) { setLoading(false); return; }
-
-    fetch(`${API}/auth/refresh/`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ refresh }),
-    })
-      .then(r => r.ok ? r.json() : Promise.reject())
-      .then(data => {
-        setAccessToken(data.access);
-        return fetch(`${API}/auth/me/`, {
-          headers: { Authorization: `Bearer ${data.access}` }
-        });
-      })
-      .then(r => r.ok ? r.json() : Promise.reject())
-      .then(userData => { setUser(userData); })
-      .catch(() => { localStorage.removeItem('refresh_token'); })
-      .finally(() => setLoading(false));
-  }, []);
-
-  // authFetch: like fetch() but auto-attaches Bearer token
-  const authFetch = useCallback(async (url, options = {}) => {
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    };
-    if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
-
-    let response = await fetch(url, { ...options, headers });
-
-    // If 401 → try refresh once
-    if (response.status === 401) {
-      const refresh = localStorage.getItem('refresh_token');
-      if (refresh) {
-        const refreshRes = await fetch(`${API}/auth/refresh/`, {
-          method:  'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ refresh }),
-        });
-        if (refreshRes.ok) {
-          const data = await refreshRes.json();
-          setAccessToken(data.access);
-          if (data.refresh) localStorage.setItem('refresh_token', data.refresh);
-          headers['Authorization'] = `Bearer ${data.access}`;
-          response = await fetch(url, { ...options, headers });
-        } else {
-          // Refresh also failed → logged out
-          logout();
+  const refresh = useCallback(() => {
+    if (pending.current) return pending.current;
+    const epoch = generation.current;
+    const rotate = async () => {
+      const token = localStorage.getItem(storageKey);
+      if (!token || generation.current !== epoch) return null;
+      const r = await fetch(`${API}/auth/refresh/`, {
+        method: 'POST', headers: jsonHeaders, body: JSON.stringify({ refresh: token }),
+      });
+      if (generation.current !== epoch || token !== localStorage.getItem(storageKey)) return null;
+      if (!r.ok) {
+        if (r.status === 401) {
+          localStorage.removeItem(storageKey);
+          access.current = null;
+          setUser(null);
         }
+        return null;
       }
-    }
-    return response;
-  }, [accessToken]);
-
-  //  Login 
-  const login = useCallback(async (username, password) => {
-    const res = await fetch(`${API}/auth/login/`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ username, password }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Login failed');
-
-    setAccessToken(data.access);
-    setUser(data.user);
-    localStorage.setItem('refresh_token', data.refresh);
-    return data.user;
+      const data = await r.json();
+      if (generation.current !== epoch || token !== localStorage.getItem(storageKey)) return null;
+      if (data.refresh) localStorage.setItem(storageKey, data.refresh);
+      access.current = data.access;
+      return data.access;
+    };
+    // Rotation invalidates the old token. Share one request per tab and serialize
+    // other tabs on browsers that support Web Locks.
+    const job = navigator.locks ? navigator.locks.request('codearena-refresh', rotate) : rotate();
+    pending.current = job;
+    const clear = () => { if (pending.current === job) pending.current = null; };
+    job.then(clear, clear);
+    return job;
   }, []);
 
-  //  Register 
-  const register = useCallback(async (username, email, password) => {
-    const res = await fetch(`${API}/auth/register/`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ username, email, password }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Registration failed');
-
-    setAccessToken(data.access);
-    setUser(data.user);
-    localStorage.setItem('refresh_token', data.refresh);
-    return data.user;
-  }, []);
-
-  //  Logout 
-  const logout = useCallback(async () => {
-    const refresh = localStorage.getItem('refresh_token');
-    if (refresh && accessToken) {
-      fetch(`${API}/auth/logout/`, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-        body:    JSON.stringify({ refresh }),
-      }).catch(() => {});  // fire and forget
+  useEffect(() => {
+    let active = true;
+    const epoch = generation.current;
+    if (localStorage.getItem(storageKey)) {
+      (async () => {
+        const token = await refresh();
+        if (!active || !token || epoch !== generation.current) return;
+        const r = await fetch(`${API}/auth/me/`, { headers: { Authorization: `Bearer ${token}` } });
+        if (r.ok) {
+          const restored = await r.json();
+          if (active && epoch === generation.current) setUser(restored);
+        }
+      })().catch(() => {}).finally(() => { if (active) setLoading(false); });
     }
-    setAccessToken(null);
+    return () => { active = false; };
+  }, [refresh]);
+
+  const authFetch = useCallback(async (url, options = {}) => {
+    const send = token => fetch(url, { ...options, headers: {
+      ...jsonHeaders, ...options.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    } });
+    const initial = access.current;
+    const epoch = generation.current;
+    const response = await send(initial);
+    if (response.status !== 401 || epoch !== generation.current) return response;
+    const token = access.current !== initial ? access.current : await refresh();
+    return token && epoch === generation.current ? send(token) : response;
+  }, [refresh]);
+
+  const signIn = async (path, fields) => {
+    const r = await fetch(`${API}/auth/${path}/`, {
+      method: 'POST', headers: jsonHeaders, body: JSON.stringify(fields),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Sign-in failed.');
+    generation.current++;
+    pending.current = null;
+    access.current = data.access;
+    localStorage.setItem(storageKey, data.refresh);
+    setUser(data.user);
+    setLoading(false);
+  };
+  const login = (username, password) => signIn('login', { username, password });
+  const register = (username, email, password) => signIn('register', { username, email, password });
+
+  const logout = () => {
+    const token = localStorage.getItem(storageKey);
+    if (token && access.current) {
+      fetch(`${API}/auth/logout/`, { method: 'POST',
+        headers: { ...jsonHeaders, Authorization: `Bearer ${access.current}` },
+        body: JSON.stringify({ refresh: token }),
+      }).catch(() => {});
+    }
+    generation.current++;
+    pending.current = null;
+    access.current = null;
+    localStorage.removeItem(storageKey);
     setUser(null);
-    localStorage.removeItem('refresh_token');
-  }, [accessToken]);
+    setLoading(false);
+  };
+  const setQuota = remaining => setUser(prev => prev && { ...prev, ai_debugs_remaining: remaining });
 
-  //  Update local quota count after AI review
-  const decrementQuota = useCallback(() => {
-    setUser(prev => prev ? { ...prev, ai_debugs_remaining: prev.ai_debugs_remaining - 1 } : prev);
-  }, []);
-
-  return (
-    <AuthContext.Provider value={{ user, accessToken, loading, login, register, logout, authFetch, decrementQuota }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ user, loading, login, register, logout, authFetch, setQuota }}>
+    {children}
+  </AuthContext.Provider>;
 }
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
-  return ctx;
-}
-
-export { API };

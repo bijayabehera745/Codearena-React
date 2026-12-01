@@ -1,24 +1,20 @@
-import { useState } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProblemList from './components/ProblemList';
 import WorkspacePage from './components/WorkspacePage';
 import './App.css';
 
 function App() {
-  const [activeProblem, setActiveProblem] = useState(null);
-
   return (
     <AuthProvider>
-      <div className="app-root">
-        {activeProblem ? (
-          <WorkspacePage
-            problem={activeProblem}
-            onBack={() => setActiveProblem(null)}
-          />
-        ) : (
-          <ProblemList onSelect={setActiveProblem} />
-        )}
-      </div>
+      <BrowserRouter>
+        <div className="app-root">
+          <Routes>
+            <Route path="/" element={<ProblemList />} />
+            <Route path="/problems/:slug" element={<WorkspacePage />} />
+          </Routes>
+        </div>
+      </BrowserRouter>
     </AuthProvider>
   );
 }

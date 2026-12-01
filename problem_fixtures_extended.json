@@ -1,0 +1,546 @@
+[
+  {
+    "model": "judge.problem",
+    "pk": 1,
+    "fields": {
+      "title": "Sum of Two Integers",
+      "description": "Given two integers `a` and `b`, return their sum.\n\n**Example 1:**\n```\nInput:  a = 5, b = 10\nOutput: 15\n```\n\n**Example 2:**\n```\nInput:  a = -3, b = 7\nOutput: 4\n```\n\n**Example 3:**\n```\nInput:  a = 0, b = 0\nOutput: 0\n```\n\n**Constraints:**\n- `-10^4 <= a, b <= 10^4`",
+      "difficulty": "E",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "two_ints",
+      "is_premium": false,
+      "asked_by_faang": false,
+      "companies": ["Google", "Amazon"],
+      "related_topics": ["Math"],
+      "acceptance_rate": 97.2,
+      "likes": 342,
+      "dislikes": 8,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, a: int, b: int) -> int:\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    int solve(int a, int b) {\n        // Write your solution here\n        return 0;\n    }\n};",
+        "java": "class Solution {\n    public int solve(int a, int b) {\n        // Write your solution here\n        return 0;\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 1,
+    "fields": { "problem": 1, "input_data": "5 10",    "expected_output": "15",  "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 2,
+    "fields": { "problem": 1, "input_data": "-3 7",    "expected_output": "4",   "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 3,
+    "fields": { "problem": 1, "input_data": "0 0",     "expected_output": "0",   "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 4,
+    "fields": { "problem": 1, "input_data": "-100 -200", "expected_output": "-300", "is_hidden": true }
+  },
+
+  {
+    "model": "judge.problem",
+    "pk": 2,
+    "fields": {
+      "title": "Climbing Stairs",
+      "description": "You are climbing a staircase. It takes `n` steps to reach the top.\n\nEach time you can either climb `1` or `2` steps. In how many distinct ways can you climb to the top?\n\n**Example 1:**\n```\nInput:  n = 2\nOutput: 2\nExplanation: There are two ways to climb to the top.\n  1. 1 step + 1 step\n  2. 2 steps\n```\n\n**Example 2:**\n```\nInput:  n = 3\nOutput: 3\nExplanation: There are three ways to climb to the top.\n  1. 1 step + 1 step + 1 step\n  2. 1 step + 2 steps\n  3. 2 steps + 1 step\n```\n\n**Example 3:**\n```\nInput:  n = 1\nOutput: 1\n```\n\n**Constraints:**\n- `1 <= n <= 45`",
+      "difficulty": "E",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "int",
+      "is_premium": false,
+      "asked_by_faang": true,
+      "companies": ["Amazon", "Google", "Adobe", "Apple"],
+      "related_topics": ["Math", "Dynamic Programming", "Memoization"],
+      "acceptance_rate": 52.3,
+      "likes": 21438,
+      "dislikes": 712,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, n: int) -> int:\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    int solve(int n) {\n        // Write your solution here\n        return 0;\n    }\n};",
+        "java": "class Solution {\n    public int solve(int n) {\n        // Write your solution here\n        return 0;\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 5,
+    "fields": { "problem": 2, "input_data": "2",  "expected_output": "2",    "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 6,
+    "fields": { "problem": 2, "input_data": "3",  "expected_output": "3",    "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 7,
+    "fields": { "problem": 2, "input_data": "1",  "expected_output": "1",    "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 8,
+    "fields": { "problem": 2, "input_data": "10", "expected_output": "89",   "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 9,
+    "fields": { "problem": 2, "input_data": "45", "expected_output": "1836311903", "is_hidden": true }
+  },
+
+  {
+    "model": "judge.problem",
+    "pk": 3,
+    "fields": {
+      "title": "Maximum Subarray",
+      "description": "Given an integer array `nums`, find the subarray with the largest sum and return its sum.\n\nA **subarray** is a contiguous non-empty sequence of elements within an array.\n\n**Example 1:**\n```\nInput:  nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]\nOutput: 6\nExplanation: The subarray [4, -1, 2, 1] has the largest sum = 6.\n```\n\n**Example 2:**\n```\nInput:  nums = [1]\nOutput: 1\n```\n\n**Example 3:**\n```\nInput:  nums = [5, 4, -1, 7, 8]\nOutput: 23\n```\n\n**Constraints:**\n- `1 <= nums.length <= 10^5`\n- `-10^4 <= nums[i] <= 10^4`\n\n**Follow-up:** If you have figured out the O(n) solution (Kadane's Algorithm), try coding another solution using the divide and conquer approach, which is more subtle.",
+      "difficulty": "M",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "array_int",
+      "is_premium": false,
+      "asked_by_faang": true,
+      "companies": ["Google", "Amazon", "Microsoft", "Apple", "Adobe"],
+      "related_topics": ["Array", "Dynamic Programming", "Divide and Conquer"],
+      "acceptance_rate": 50.4,
+      "likes": 34821,
+      "dislikes": 1423,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, nums: list[int]) -> int:\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    int solve(vector<int>& nums) {\n        // Write your solution here\n        return 0;\n    }\n};",
+        "java": "class Solution {\n    public int solve(int[] nums) {\n        // Write your solution here\n        return 0;\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 10,
+    "fields": { "problem": 3, "input_data": "-2 1 -3 4 -1 2 1 -5 4", "expected_output": "6",  "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 11,
+    "fields": { "problem": 3, "input_data": "1",                         "expected_output": "1",  "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 12,
+    "fields": { "problem": 3, "input_data": "5 4 -1 7 8",               "expected_output": "23", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 13,
+    "fields": { "problem": 3, "input_data": "-1 -2 -3 -4",              "expected_output": "-1", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 14,
+    "fields": { "problem": 3, "input_data": "1 2 3 4 5",                 "expected_output": "15", "is_hidden": true }
+  },
+
+  {
+    "model": "judge.problem",
+    "pk": 4,
+    "fields": {
+      "title": "Two Sum",
+      "description": "Given an array of integers `nums` and an integer `target`, return the **indices** of the two numbers that add up to `target`.\n\nYou may assume that each input has **exactly one solution**, and you may not use the same element twice.\n\nYou can return the answer in any order.\n\n**Example 1:**\n```\nInput:  nums = [2, 7, 11, 15], target = 9\nOutput: 0 1\nExplanation: nums[0] + nums[1] = 2 + 7 = 9, so return [0, 1].\n```\n\n**Example 2:**\n```\nInput:  nums = [3, 2, 4], target = 6\nOutput: 1 2\n```\n\n**Example 3:**\n```\nInput:  nums = [3, 3], target = 6\nOutput: 0 1\n```\n\n**Constraints:**\n- `2 <= nums.length <= 10^4`\n- `-10^9 <= nums[i] <= 10^9`\n- `-10^9 <= target <= 10^9`\n- Only one valid answer exists.\n\n**Follow-up:** Can you come up with an algorithm that is less than O(n²) time complexity?",
+      "difficulty": "E",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "array_target",
+      "is_premium": false,
+      "asked_by_faang": true,
+      "companies": ["Google", "Amazon", "Microsoft", "Apple", "Adobe", "Uber"],
+      "related_topics": ["Array", "Hash Table"],
+      "acceptance_rate": 53.6,
+      "likes": 58231,
+      "dislikes": 2103,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, nums: list[int], target: int) -> list[int]:\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    vector<int> solve(vector<int>& nums, int target) {\n        // Write your solution here\n        return {};\n    }\n};",
+        "java": "class Solution {\n    public int[] solve(int[] nums, int target) {\n        // Write your solution here\n        return new int[]{};\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 15,
+    "fields": { "problem": 4, "input_data": "2 7 11 15|9", "expected_output": "0 1", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 16,
+    "fields": { "problem": 4, "input_data": "3 2 4|6",     "expected_output": "1 2", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 17,
+    "fields": { "problem": 4, "input_data": "3 3|6",       "expected_output": "0 1", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 18,
+    "fields": { "problem": 4, "input_data": "-1 -2 -3 -4 -5|-8", "expected_output": "2 4", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 19,
+    "fields": { "problem": 4, "input_data": "0 4 3 0|0", "expected_output": "0 3", "is_hidden": true }
+  },
+
+  {
+    "model": "judge.problem",
+    "pk": 5,
+    "fields": {
+      "title": "Intersection of Two Arrays",
+      "description": "Given two integer arrays `nums1` and `nums2`, return an array of their **intersection**. Each element in the result must be **unique**, and you may return the result in **any order**.\n\n**Example 1:**\n```\nInput:  nums1 = [1, 2, 2, 1], nums2 = [2, 2]\nOutput: 2\nExplanation: The intersection is [2]. Return the count of unique elements.\n```\n\n**Example 2:**\n```\nInput:  nums1 = [4, 9, 5], nums2 = [9, 4, 9, 8, 4]\nOutput: 2\nExplanation: The intersection is [9, 4]. Return the count.\n```\n\n**Note:** Return the **count** of unique common elements.\n\n**Constraints:**\n- `1 <= nums1.length, nums2.length <= 1000`\n- `0 <= nums1[i], nums2[i] <= 1000`",
+      "difficulty": "E",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "two_arrays",
+      "is_premium": false,
+      "asked_by_faang": true,
+      "companies": ["Google", "Amazon", "Microsoft"],
+      "related_topics": ["Array", "Hash Table", "Sorting"],
+      "acceptance_rate": 72.8,
+      "likes": 4812,
+      "dislikes": 198,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, nums1: list[int], nums2: list[int]) -> int:\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    int solve(vector<int>& nums1, vector<int>& nums2) {\n        // Write your solution here\n        return 0;\n    }\n};",
+        "java": "class Solution {\n    public int solve(int[] nums1, int[] nums2) {\n        // Write your solution here\n        return 0;\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 20,
+    "fields": { "problem": 5, "input_data": "1 2 2 1|2 2",           "expected_output": "1", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 21,
+    "fields": { "problem": 5, "input_data": "4 9 5|9 4 9 8 4",       "expected_output": "2", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 22,
+    "fields": { "problem": 5, "input_data": "1 2 3|4 5 6",           "expected_output": "0", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 23,
+    "fields": { "problem": 5, "input_data": "1 2 3|1 2 3",           "expected_output": "3", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 24,
+    "fields": { "problem": 5, "input_data": "1000|1000",             "expected_output": "1", "is_hidden": true }
+  },
+
+  {
+    "model": "judge.problem",
+    "pk": 6,
+    "fields": {
+      "title": "Valid Palindrome",
+      "description": "A phrase is a **palindrome** if, after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters, it reads the same forward and backward. Alphanumeric characters include letters and numbers.\n\nGiven a string `s`, return `true` (1) if it is a palindrome, or `false` (0) otherwise.\n\n**Example 1:**\n```\nInput:  s = \"racecar\"\nOutput: 1\nExplanation: \"racecar\" is a palindrome.\n```\n\n**Example 2:**\n```\nInput:  s = \"hello\"\nOutput: 0\nExplanation: \"hello\" is not a palindrome.\n```\n\n**Example 3:**\n```\nInput:  s = \"madam\"\nOutput: 1\n```\n\n**Constraints:**\n- `1 <= s.length <= 2 * 10^5`\n- `s` consists only of printable ASCII characters.",
+      "difficulty": "E",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "string",
+      "is_premium": false,
+      "asked_by_faang": true,
+      "companies": ["Google", "Facebook", "Microsoft", "Apple"],
+      "related_topics": ["Two Pointers", "String"],
+      "acceptance_rate": 47.1,
+      "likes": 9823,
+      "dislikes": 8541,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, s: str) -> int:\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    int solve(string s) {\n        // Write your solution here\n        return 0;\n    }\n};",
+        "java": "class Solution {\n    public int solve(String s) {\n        // Write your solution here\n        return 0;\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 25,
+    "fields": { "problem": 6, "input_data": "racecar",  "expected_output": "1", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 26,
+    "fields": { "problem": 6, "input_data": "hello",    "expected_output": "0", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 27,
+    "fields": { "problem": 6, "input_data": "madam",    "expected_output": "1", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 28,
+    "fields": { "problem": 6, "input_data": "a",        "expected_output": "1", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 29,
+    "fields": { "problem": 6, "input_data": "ab",       "expected_output": "0", "is_hidden": true }
+  },
+
+  {
+    "model": "judge.problem",
+    "pk": 7,
+    "fields": {
+      "title": "Valid Anagram",
+      "description": "Given two strings `s` and `t`, return `1` if `t` is an anagram of `s`, and `0` otherwise.\n\nAn **anagram** is a word or phrase formed by rearranging the letters of a different word or phrase, using all the original letters exactly once.\n\n**Example 1:**\n```\nInput:  s = \"anagram\", t = \"nagaram\"\nOutput: 1\n```\n\n**Example 2:**\n```\nInput:  s = \"rat\", t = \"car\"\nOutput: 0\n```\n\n**Example 3:**\n```\nInput:  s = \"listen\", t = \"silent\"\nOutput: 1\n```\n\n**Constraints:**\n- `1 <= s.length, t.length <= 5 * 10^4`\n- `s` and `t` consist of lowercase English letters.\n\n**Follow-up:** What if the inputs contain Unicode characters? How would you adapt your solution?",
+      "difficulty": "E",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "two_strings",
+      "is_premium": false,
+      "asked_by_faang": true,
+      "companies": ["Amazon", "Google", "Microsoft", "Adobe", "Apple"],
+      "related_topics": ["Hash Table", "String", "Sorting"],
+      "acceptance_rate": 63.1,
+      "likes": 12847,
+      "dislikes": 431,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, s: str, t: str) -> int:\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    int solve(string s, string t) {\n        // Write your solution here\n        return 0;\n    }\n};",
+        "java": "class Solution {\n    public int solve(String s, String t) {\n        // Write your solution here\n        return 0;\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 30,
+    "fields": { "problem": 7, "input_data": "anagram|nagaram", "expected_output": "1", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 31,
+    "fields": { "problem": 7, "input_data": "rat|car",         "expected_output": "0", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 32,
+    "fields": { "problem": 7, "input_data": "listen|silent",   "expected_output": "1", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 33,
+    "fields": { "problem": 7, "input_data": "a|ab",            "expected_output": "0", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 34,
+    "fields": { "problem": 7, "input_data": "ab|ba",           "expected_output": "1", "is_hidden": true }
+  },
+
+  {
+    "model": "judge.problem",
+    "pk": 8,
+    "fields": {
+      "title": "Search a 2D Matrix",
+      "description": "You are given an `m x n` integer matrix `matrix` with the following two properties:\n\n- Each row is sorted in non-decreasing order.\n- The first integer of each row is greater than the last integer of the previous row.\n\nGiven an integer `target`, return `1` if `target` is in the matrix, or `0` if it is not.\n\nYou must write a solution in `O(log(m * n))` time complexity.\n\n**Example 1:**\n```\nInput:\nmatrix = [[1, 3, 5, 7],\n           [10, 11, 16, 20],\n           [23, 30, 34, 60]]\ntarget = 3\n\nOutput: 1\n```\n\n**Example 2:**\n```\nInput:\nmatrix = [[1, 3, 5, 7],\n           [10, 11, 16, 20],\n           [23, 30, 34, 60]]\ntarget = 13\n\nOutput: 0\n```\n\n**Note:** The last element of the matrix is used as `target`. The matrix is all elements except the last.\n\n**Input format:** The matrix rows are separated by `|`, and the last number on the final row is the **target**. All other rows are matrix rows normally.\n\nFor example: `1 3 5 7|10 11 16 20|23 30 34 3` means matrix `[[1,3,5,7],[10,11,16,20],[23,30,34]]` and target `3`.\n\n**Constraints:**\n- `m == matrix.length`\n- `n == matrix[i].length`\n- `1 <= m, n <= 100`\n- `-10^4 <= matrix[i][j], target <= 10^4`",
+      "difficulty": "M",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "matrix",
+      "is_premium": false,
+      "asked_by_faang": true,
+      "companies": ["Google", "Amazon", "Microsoft", "Apple"],
+      "related_topics": ["Array", "Binary Search", "Matrix"],
+      "acceptance_rate": 50.2,
+      "likes": 15203,
+      "dislikes": 412,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, matrix: list[list[int]]) -> int:\n        # The target is the last element of the last row.\n        # Remove it before searching.\n        target = matrix[-1].pop()\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    int solve(vector<vector<int>>& matrix) {\n        // The target is the last element of the last row.\n        int target = matrix.back().back();\n        matrix.back().pop_back();\n        // Write your solution here\n        return 0;\n    }\n};",
+        "java": "class Solution {\n    public int solve(int[][] matrix) {\n        // The target is the last element of the last row.\n        // (Rebuild without it or track it manually)\n        // Write your solution here\n        return 0;\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 35,
+    "fields": { "problem": 8, "input_data": "1 3 5 7|10 11 16 20|23 30 34 3",  "expected_output": "1", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 36,
+    "fields": { "problem": 8, "input_data": "1 3 5 7|10 11 16 20|23 30 34 13", "expected_output": "0", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 37,
+    "fields": { "problem": 8, "input_data": "1 1",                              "expected_output": "1", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 38,
+    "fields": { "problem": 8, "input_data": "1 2",                              "expected_output": "0", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 39,
+    "fields": { "problem": 8, "input_data": "1 3 5|7 9 11|13 15 17 15",        "expected_output": "1", "is_hidden": true }
+  },
+
+  {
+    "model": "judge.problem",
+    "pk": 9,
+    "fields": {
+      "title": "Reverse Linked List",
+      "description": "Given the `head` of a singly linked list, reverse the list, and return the **reversed list**.\n\n**Example 1:**\n```\nInput:  head = [1, 2, 3, 4, 5]\nOutput: 5 4 3 2 1\n```\n\n**Example 2:**\n```\nInput:  head = [1, 2]\nOutput: 2 1\n```\n\n**Example 3:**\n```\nInput:  head = [1]\nOutput: 1\n```\n\n**Constraints:**\n- The number of nodes in the list is in the range `[1, 5000]`.\n- `-5000 <= Node.val <= 5000`\n\n**Follow-up:** A linked list can be reversed either iteratively or recursively. Could you implement both?",
+      "difficulty": "E",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "linked_list",
+      "is_premium": false,
+      "asked_by_faang": true,
+      "companies": ["Google", "Amazon", "Microsoft", "Apple", "Facebook"],
+      "related_topics": ["Linked List", "Recursion"],
+      "acceptance_rate": 74.4,
+      "likes": 21983,
+      "dislikes": 432,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, head: ListNode) -> ListNode:\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    ListNode* solve(ListNode* head) {\n        // Write your solution here\n        return nullptr;\n    }\n};",
+        "java": "class Solution {\n    public ListNode solve(ListNode head) {\n        // Write your solution here\n        return null;\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 40,
+    "fields": { "problem": 9, "input_data": "1 2 3 4 5", "expected_output": "5 4 3 2 1", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 41,
+    "fields": { "problem": 9, "input_data": "1 2",       "expected_output": "2 1",       "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 42,
+    "fields": { "problem": 9, "input_data": "1",         "expected_output": "1",         "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 43,
+    "fields": { "problem": 9, "input_data": "5 4 3 2 1", "expected_output": "1 2 3 4 5", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 44,
+    "fields": { "problem": 9, "input_data": "1 2 3",     "expected_output": "3 2 1",     "is_hidden": true }
+  },
+
+  {
+    "model": "judge.problem",
+    "pk": 10,
+    "fields": {
+      "title": "Maximum Depth of Binary Tree",
+      "description": "Given the `root` of a binary tree, return its **maximum depth**.\n\nA binary tree's **maximum depth** is the number of nodes along the longest path from the root node down to the farthest leaf node.\n\n**Example 1:**\n```\nInput:  root = [3, 9, 20, -1, -1, 15, 7]\nOutput: 3\n\nVisualization:\n       3\n      / \\\n     9   20\n        /  \\\n       15   7\n```\n\n**Example 2:**\n```\nInput:  root = [1, -1, 2]\nOutput: 2\n\nVisualization:\n   1\n    \\\n     2\n```\n\n**Example 3:**\n```\nInput:  root = [0]\nOutput: 1\n```\n\n**Input format:** Nodes are given in level-order (BFS) order. `-1` represents a null node.\n\n**Constraints:**\n- The number of nodes in the tree is in the range `[0, 10^4]`.\n- `-100 <= Node.val <= 100`",
+      "difficulty": "E",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "tree",
+      "is_premium": false,
+      "asked_by_faang": true,
+      "companies": ["Google", "Amazon", "Facebook", "LinkedIn"],
+      "related_topics": ["Tree", "Depth-First Search", "Breadth-First Search", "Binary Tree"],
+      "acceptance_rate": 74.2,
+      "likes": 11823,
+      "dislikes": 198,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, root: TreeNode) -> int:\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    int solve(TreeNode* root) {\n        // Write your solution here\n        return 0;\n    }\n};",
+        "java": "class Solution {\n    public int solve(TreeNode root) {\n        // Write your solution here\n        return 0;\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 45,
+    "fields": { "problem": 10, "input_data": "3 9 20 -1 -1 15 7", "expected_output": "3", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 46,
+    "fields": { "problem": 10, "input_data": "1 -1 2",             "expected_output": "2", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 47,
+    "fields": { "problem": 10, "input_data": "0",                  "expected_output": "1", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 48,
+    "fields": { "problem": 10, "input_data": "1 2 3 4 5 -1 -1 8", "expected_output": "4", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 49,
+    "fields": { "problem": 10, "input_data": "1 2 -1 3 -1 -1 -1 4", "expected_output": "4", "is_hidden": true }
+  },
+
+  {
+    "model": "judge.problem",
+    "pk": 11,
+    "fields": {
+      "title": "Number of Connected Components",
+      "description": "You have a graph of `n` nodes labeled from `0` to `n - 1`. You are given an array `edges` where `edges[i] = [a, b]` indicates there is an undirected edge between nodes `a` and `b`.\n\nReturn the **number of connected components** in the graph.\n\n**Example 1:**\n```\nInput:  n = 5, edges = [[0,1],[1,2],[3,4]]\nOutput: 2\n\nVisualization:\n0 - 1 - 2    3 - 4\n(component 1)  (component 2)\n```\n\n**Example 2:**\n```\nInput:  n = 5, edges = [[0,1],[1,2],[2,3],[3,4]]\nOutput: 1\n\n0 - 1 - 2 - 3 - 4  (one component)\n```\n\n**Example 3:**\n```\nInput:  n = 4, edges = []\nOutput: 4  (four isolated nodes)\n```\n\n**Input format:**\n- First line: `n_nodes n_edges`\n- Next `n_edges` lines: `u v` (an undirected edge between u and v)\n\n**Constraints:**\n- `1 <= n <= 2000`\n- `1 <= edges.length <= 5000`\n- `edges[i].length == 2`\n- `0 <= a, b < n`\n- `a != b`\n- There are no repeated edges.",
+      "difficulty": "M",
+      "time_limit": 1.0,
+      "memory_limit": 256,
+      "input_type": "graph",
+      "is_premium": false,
+      "asked_by_faang": true,
+      "companies": ["Google", "Amazon", "LinkedIn", "Microsoft"],
+      "related_topics": ["Depth-First Search", "Breadth-First Search", "Union-Find", "Graph"],
+      "acceptance_rate": 67.8,
+      "likes": 6234,
+      "dislikes": 291,
+      "templates": {
+        "python": "class Solution:\n    def solve(self, n: int, adj: list[list[int]]) -> int:\n        # n = number of nodes (labeled 0 to n-1)\n        # adj[u] = list of neighbors of node u\n        # Write your solution here\n        pass",
+        "cpp": "class Solution {\npublic:\n    int solve(int n, vector<vector<int>>& adj) {\n        // n = number of nodes (labeled 0 to n-1)\n        // adj[u] = list of neighbors of node u\n        // Write your solution here\n        return 0;\n    }\n};",
+        "java": "class Solution {\n    public int solve(int n, List<List<Integer>> adj) {\n        // n = number of nodes (labeled 0 to n-1)\n        // adj.get(u) = list of neighbors of node u\n        // Write your solution here\n        return 0;\n    }\n}"
+      }
+    }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 50,
+    "fields": { "problem": 11, "input_data": "5 3\n0 1\n1 2\n3 4",       "expected_output": "2", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 51,
+    "fields": { "problem": 11, "input_data": "5 4\n0 1\n1 2\n2 3\n3 4", "expected_output": "1", "is_hidden": false }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 52,
+    "fields": { "problem": 11, "input_data": "4 0",                     "expected_output": "4", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 53,
+    "fields": { "problem": 11, "input_data": "1 0",                     "expected_output": "1", "is_hidden": true }
+  },
+  {
+    "model": "judge.testcases",
+    "pk": 54,
+    "fields": { "problem": 11, "input_data": "6 4\n0 1\n2 3\n4 5\n0 2", "expected_output": "2", "is_hidden": true }
+  }
+]

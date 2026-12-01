@@ -10,6 +10,9 @@ from .views import (
     LogoutView,
     MeView,
     SubmissionStatusView,
+    SolvedProblemsView,
+    RunView,
+    RunStatusView,
 )
 
 router = DefaultRouter()
@@ -26,8 +29,15 @@ urlpatterns = [
     path('auth/refresh/',  TokenRefreshView.as_view(),   name='token_refresh'),
     path('auth/me/',       MeView.as_view(),             name='me'),
 
-    # Submission status poll (no auth needed)
+    # Submission status poll for the owner
     path('submissions/<int:pk>/status/', SubmissionStatusView.as_view(), name='submission-status'),
+
+    # Run (ad-hoc execution) + poll
+    path('run/',                 RunView.as_view(),        name='run'),
+    path('run/<str:task_id>/',   RunStatusView.as_view(),  name='run-status'),
+
+    # Per-user solved/attempted ids
+    path('me/solved/',     SolvedProblemsView.as_view(),   name='solved'),
 
     # AI review
     path('ai-review/',     CodeReviewAPIView.as_view(),  name='ai-review'),

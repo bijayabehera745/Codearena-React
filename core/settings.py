@@ -13,7 +13,6 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from datetime import timedelta
 from pathlib import Path
 import os
-from pathlib import Path
 import dj_database_url
 from dotenv import load_dotenv
 
@@ -32,6 +31,7 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('true', '1', 't')
+JUDGE_VERIFIED_ONLY = not DEBUG
 
 ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost').split(',')
 
@@ -54,6 +54,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -132,6 +133,12 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
+# WhiteNoise: serve Django's own static (admin, DRF) straight from the app container.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
@@ -141,6 +148,12 @@ CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = os.getenv(
     'CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
 
+if os.getenv('DJANGO_CACHE_URL'):
+    CACHES = {'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': os.environ['DJANGO_CACHE_URL'],
+    }}
+
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
@@ -148,7 +161,8 @@ CELERY_TIMEZONE = TIME_ZONE
 
 # Production Safety Nets
 CELERY_TASK_TRACK_STARTED = True
-CELERY_TASK_TIME_LIMIT = 30  # Hard kill any task taking longer than 30 seconds
+CELERY_TASK_SOFT_TIME_LIMIT = 105
+CELERY_TASK_TIME_LIMIT = 120
 # Prevent memory leaks by restarting workers periodically
 CELERY_WORKER_MAX_TASKS_PER_CHILD = 100
 
@@ -166,14 +180,12 @@ CELERY_REDIS_BACKEND_TRANSPORT_OPTIONS = {
     'socket_keepalive': True,
 }
 
-CORS_ALLOW_ORIGINS = [
-    "https://localhost:5173",
-    "https://127.0.0.1:5173",
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
     "https://codearena.ninja",
     "https://www.codearena.ninja",
 ]
-
-CORS_ALLOW_ALL_ORIGINS = True
 
 CORS_ALLOW_CREDENTIALS = True
 
@@ -185,6 +197,15 @@ REST_FRAMEWORK = {
         # global default; views override per-view
         'rest_framework.permissions.AllowAny',
     ),
+    # Scoped throttles only act on views that set `throttle_scope`
+    # (submissions, ai-review)  listing/browsing stays unthrottled.
+    'DEFAULT_THROTTLE_CLASSES': (
+        'rest_framework.throttling.ScopedRateThrottle',
+    ),
+    'DEFAULT_THROTTLE_RATES': {
+        'submit': '30/min',
+        'ai': '15/hour',
+    },
 }
 
 
@@ -204,3 +225,5 @@ CSRF_TRUSTED_ORIGINS = [
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'false').lower() == 'true'
+SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '0'))
